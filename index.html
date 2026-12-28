@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ring Calendar</title>
+    <meta name="description" content="Design a circular year calendar with moon phases and seasons, then export it as a print-ready PDF or PNG." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <header class="site-header"><span class="site-name">Ring Calendar</span><a href="#about" data-i18n="aboutTitle"></a></header>
+    <main>
+      <div class="intro">
+        <h1 data-i18n="tagline"></h1>
+        <p data-i18n="intro"></p>
+      </div>
+      <svg id="preview" viewBox="0 0 8000 8000" role="img" aria-busy="true"></svg>
+      <p id="load-error" class="error" role="alert" hidden></p>
+      <form id="form">
+        <details id="legend">
+          <summary data-i18n="symbols"></summary>
+          <ul id="legend-list"></ul>
+        </details>
+
+        <div class="grid basics">
+          <label><span data-i18n="variant"></span>
+            <select name="variant">
+              <option value="minimal" data-i18n="minimal"></option>
+              <option value="classic" data-i18n="classic"></option>
+            </select>
+          </label>
+          <label><span data-i18n="year"></span><select name="year"></select></label>
+          <label class="check"><input type="checkbox" name="yearless" /><span data-i18n="yearless"></span></label>
+          <label><span data-i18n="language"></span><select name="language"></select></label>
+        </div>
+
+        <details id="advanced">
+          <summary data-i18n="customize"></summary>
+          <fieldset>
+            <legend data-i18n="layout"></legend>
+            <div class="grid">
+              <label id="zodiac-field"><span data-i18n="zodiacSigns"></span>
+                <select name="zodiac">
+                  <option value="true" data-i18n="show"></option>
+                  <option value="false" data-i18n="hide"></option>
+                </select>
+              </label>
+              <label id="start-month-field"><span data-i18n="startMonth"></span><select name="startMonth"></select></label>
+              <label><span data-i18n="topDay"></span><select name="topDay"></select></label>
+              <label><span data-i18n="topMonth"></span><select name="topMonth"></select></label>
+              <label><span data-i18n="direction"></span>
+                <select name="clockwise">
+                  <option value="true" data-i18n="clockwise"></option>
+                  <option value="false" data-i18n="counterClockwise"></option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-i18n="details"></legend>
+            <div class="grid">
+              <label><span data-i18n="hemisphere"></span>
+                <select name="hemisphere">
+                  <option value="north" data-i18n="north"></option>
+                  <option value="south" data-i18n="south"></option>
+                </select>
+              </label>
+              <label id="timezone-field"><span data-i18n="timezone"></span><select name="timezone"></select></label>
+              <label class="wide"><span data-i18n="place"></span>
+                <input name="place" type="text" maxlength="24" autocomplete="off" aria-describedby="place-warning" />
+              </label>
+              <p id="place-warning" class="error wide" role="status" hidden></p>
+            </div>
+          </fieldset>
+        </details>
+
+        <div class="export">
+          <label><span data-i18n="paper"></span><select id="paper"></select></label>
+          <button id="download-pdf" type="button" class="primary" data-i18n="downloadPdf" disabled></button>
+          <button id="download-png" type="button" data-i18n="downloadPng" disabled></button>
+          <p class="hint" data-i18n="exportHint"></p>
+          <p id="export-error" class="error" role="alert" hidden></p>
+        </div>
+      </form>
+
+      <section id="about">
+        <h2 data-i18n="aboutTitle"></h2>
+        <p data-i18n="about"></p>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

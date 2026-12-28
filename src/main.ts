@@ -1,0 +1,171 @@
+import '@fontsource/jost/400.css'
+import '@fontsource/jost/500.css'
+import './style.css'
+import {
+  daysInMonth, defaultConfig, LANGUAGES, MAX_YEAR, MIN_YEAR, sanitizeConfig, toQuery, type CalendarConfig,
+} from './config'
+import { loadFonts } from './fonts'
+import type { Shape } from './geometry'
+import { monthNames, translations, type UiKey } from './i18n'
+import { iconAt, type IconKind } from './icons'
+import { PAPERS, renderPdf, type Paper } from './pdf'
+import { renderPng } from './png'
+import { buildScene } from './scene'
+import { renderShapes } from './svg'
+import { unsupportedCharacters, type Fonts } from './text'
+
+const STORAGE_KEY = 'ring-calendar'
+
+const $ = <T extends Element = HTMLElement>(selector: string): T => document.querySelector<T>(selector)!
+const form = $<HTMLFormElement>('#form')
+const field = <T extends HTMLElement = HTMLSelectElement>(name: string) => form.elements.namedItem(name) as unknown as T
+const paper = $<HTMLSelectElement>('#paper')
+
+function initialConfig(): CalendarConfig {
+  const base = defaultConfig(new Date(), navigator.language)
+  const query = Object.fromEntries(new URLSearchParams(location.search))
+  if (Object.keys(query).length) return sanitizeConfig(query, base)
+  try {
+    return sanitizeConfig(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') ?? {}, base)
+  } catch {
+    return base
+  }
+}
+
+let config = initialConfig()
+let fonts: Fonts | null = null
+let scene: Shape[] = []
+
+const ui = (key: UiKey) => translations[config.language].ui[key]
+
+function setOptions(select: HTMLSelectElement, options: [string | number, string | number][], value: string | number) {
+  select.replaceChildren(...options.map(([v, label]) => new Option(String(label), String(v))))
+  select.value = String(value)
+}
+
+const formatOffset = (hours: number) => `UTC${hours < 0 ? '−' : '+'}${Math.abs(hours)}`
+
+/** Reflects the configuration in every control and label. */
+function syncForm() {
+  document.documentElement.lang = config.language
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+    el.textContent = ui(el.dataset.i18n as UiKey)
+  })
+  const months = monthNames(config.language).map((name, i): [number, string] => [i + 1, name])
+  setOptions(field('startMonth'), months, config.startMonth)
+  setOptions(field('topMonth'), months, config.topMonth)
+  const topDays = daysInMonth(config.topMonth)
+  setOptions(field('topDay'), Array.from({ length: topDays }, (_, i) => [i + 1, i + 1]), config.topDay)
+  setOptions(field('year'), Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => [MIN_YEAR + i, MIN_YEAR + i]), config.year)
+  setOptions(field('language'), LANGUAGES.map((l) => [l, translations[l].name]), config.language)
+  setOptions(field('timezone'), Array.from({ length: 27 }, (_, i) => [i - 12, formatOffset(i - 12)]), config.timezone)
+  for (const name of ['variant', 'zodiac', 'clockwise', 'hemisphere'] as const) field(name).value = String(config[name])
+  field<HTMLInputElement>('yearless').checked = config.yearless
+  const place = field<HTMLInputElement>('place')
+  if (place.value !== config.place) place.value = config.place
+  place.placeholder = ui('placeHint')
+
+  field('year').disabled = config.yearless
+  $('#start-month-field').hidden = config.yearless
+  $('#timezone-field').hidden = config.yearless
+  $('#zodiac-field').hidden = config.variant !== 'classic'
+  $('#legend').hidden = config.yearless
+  $('#preview').setAttribute('aria-label', `${ui('preview')} ${config.yearless ? '' : config.year}`.trim())
+}
+
+function renderLegend() {
+  const kinds: IconKind[] = ['full', 'new']
+  if (config.variant === 'minimal') kinds.push('summer', 'winter', 'equinox')
+  $('#legend-list').innerHTML = kinds.map((kind) =>
+    `<li><svg viewBox="-65 -65 130 130" aria-hidden="true">${renderShapes(iconAt(kind))}</svg>` +
+    `${translations[config.language].events[kind]}</li>`).join('')
+}
+
+function render() {
+  syncForm()
+  renderLegend()
+  if (!fonts) return
+  const missing = unsupportedCharacters(fonts.regular, config.place)
+  const warning = $('#place-warning')
+  warning.hidden = missing.length === 0
+  warning.textContent = missing.length ? `${ui('unsupported')} ${[...new Set(missing)].join(' ')}` : ''
+  scene = buildScene(config, fonts)
+  const preview = $('#preview')
+  preview.innerHTML = renderShapes(scene)
+  preview.setAttribute('aria-busy', 'false')
+}
+
+function save() {
+  history.replaceState(null, '', `?${toQuery(config)}${location.hash}`)
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config))
+  } catch {
+    // Storage can be unavailable (private browsing); the URL still holds the state.
+  }
+}
+
+form.addEventListener('submit', (event) => event.preventDefault())
+form.addEventListener('input', (event) => {
+  const target = event.target as HTMLInputElement
+  if (!target.name) return
+  const raw: Record<string, unknown> = {
+    ...config,
+    [target.name]: target.type === 'checkbox' ? target.checked : target.value,
+  }
+  // Keep the first day of the calendar on top when the start changes.
+  if (target.name === 'startMonth') Object.assign(raw, { topMonth: target.value, topDay: 1 })
+  config = sanitizeConfig(raw, config)
+  render()
+  save()
+})
+
+function download(blob: Blob, extension: string) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(blob)
+  link.download = `ring-calendar${config.yearless ? '' : `-${config.year}`}${extension}`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+}
+
+const exportButtons = ['#download-pdf', '#download-png'].map((s) => $<HTMLButtonElement>(s))
+
+async function runExport(button: HTMLButtonElement, task: () => Promise<void>) {
+  const error = $('#export-error')
+  error.hidden = true
+  exportButtons.forEach((b) => (b.disabled = true))
+  button.textContent = ui('preparing')
+  // Let the browser paint the busy state before the heavy work.
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  try {
+    await task()
+  } catch (cause) {
+    console.error(cause)
+    error.textContent = ui('exportError')
+    error.hidden = false
+  } finally {
+    exportButtons.forEach((b) => (b.disabled = false))
+    button.textContent = ui(button.dataset.i18n as UiKey)
+  }
+}
+
+exportButtons[0].addEventListener('click', () => runExport(exportButtons[0], async () => {
+  const size = paper.value as Paper
+  const title = ['Ring Calendar', config.yearless ? '' : config.year, config.place].filter(Boolean).join(' ')
+  download(new Blob([await renderPdf(scene, size, title)], { type: 'application/pdf' }), `-${size}.pdf`)
+}))
+exportButtons[1].addEventListener('click', () => runExport(exportButtons[1], async () => {
+  download((await renderPng(scene)).blob, '.png')
+}))
+
+setOptions(paper, Object.entries(PAPERS).map(([name, [w, h]]) => [name, `${name} (${w} × ${h} mm)`]), 'A3')
+render()
+loadFonts().then((loaded) => {
+  fonts = loaded
+  render()
+  exportButtons.forEach((b) => (b.disabled = false))
+}).catch((cause) => {
+  console.error(cause)
+  const error = $('#load-error')
+  error.textContent = ui('loadError')
+  error.hidden = false
+})

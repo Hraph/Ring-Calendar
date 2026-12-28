@@ -1,0 +1,34 @@
+# Ring Calendar
+
+Générateur de calendrier annuel circulaire, inspiré de [o-calendar.com](https://o-calendar.com/).
+Tout se passe dans le navigateur : ni serveur, ni compte.
+
+- Styles minimal et classique (zodiaque, saisons), de 2020 à 2049 ou sans année
+- Français, anglais, espagnol, allemand
+- Mois de départ, jour en haut, sens de rotation, hémisphère, fuseau horaire, texte libre
+- Phases de la lune, solstices et équinoxes calculés à l'heure exacte
+- Export PDF vectoriel (A4 à A0, Letter, Tabloid) et PNG 8000 × 8000
+- Réglages conservés dans l'URL, donc partageables
+
+## Développement
+
+```bash
+npm install
+npm run dev
+```
+
+`npm test` lance les tests, `npm run build` produit le site statique dans `dist/`.
+
+## Architecture
+
+`timeline.ts` (dates et astronomie) → `scene.ts` (formes vectorielles) → `svg.ts`, `png.ts`, `pdf.ts`.
+Les textes sont convertis en tracés : l'aperçu et les exports sont identiques.
+
+## Déploiement
+
+Chaque push sur `main` publie le site via GitHub Actions. À faire une seule fois :
+**Settings → Pages → Source : GitHub Actions**.
+
+## Licences tierces
+
+Polices Jost, JetBrains Mono et Noto Sans Symbols (OFL 1.1) ; astronomy-engine et opentype.js (MIT).
