@@ -7,15 +7,20 @@ export type Command =
   | { op: 'C'; p: [number, number, number, number, number, number] }
   | { op: 'Z' }
 
+/** Red, green and blue, from 0 to 1. */
+export type Rgb = [number, number, number]
+
 export interface PathShape {
   type: 'path'
   commands: Command[]
   /** 0 = black, 1 = white */
   gray: number
   evenOdd?: boolean
+  /** Replaces `gray`. */
+  color?: Rgb
 }
 
-/** Radial line fading from white at its inner end to `gray`. */
+/** Radial line fading from the background, at its inner end, to `gray`. */
 export interface RayShape {
   type: 'ray'
   /** Radians, clockwise from 12 o'clock. */
@@ -26,6 +31,8 @@ export interface RayShape {
   gray: number
   /** Fraction of the length, from the inner end, where the full tone is reached. */
   solidAt: number
+  /** Background colour, white by default. */
+  background?: Rgb
 }
 
 export type Shape = PathShape | RayShape
@@ -64,6 +71,13 @@ export function polygon(points: [number, number][]): Command[] {
 
 export const rect = (x: number, y: number, w: number, h: number): Command[] =>
   polygon([[x, y], [x + w, y], [x + w, y + h], [x, y + h]])
+
+/** Part of a ring between two angles. */
+export function sector(from: number, to: number, inner: number, outer: number): Command[] {
+  const steps = Math.max(1, Math.ceil(Math.abs(to - from) / 0.01))
+  const arc = (radius: number) => Array.from({ length: steps + 1 }, (_, i) => polar(from + ((to - from) * i) / steps, radius))
+  return polygon([...arc(outer), ...arc(inner).reverse()])
+}
 
 const KAPPA = 0.5522847498
 

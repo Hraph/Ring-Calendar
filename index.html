@@ -33,6 +33,9 @@
           <label><span data-i18n="year"></span><select name="year"></select></label>
           <label class="check"><input type="checkbox" name="yearless" /><span data-i18n="yearless"></span></label>
           <label><span data-i18n="language"></span><select name="language"></select></label>
+          <label class="check"><input type="checkbox" name="progress" /><span data-i18n="progress"></span></label>
+          <label id="color-field"><span data-i18n="color"></span><input name="color" type="color" /></label>
+          <p id="progress-hint" class="hint wide" role="status" hidden></p>
         </div>
 
         <details id="advanced">
@@ -82,6 +85,12 @@
           <p class="hint" data-i18n="exportHint"></p>
           <p id="export-error" class="error" role="alert" hidden></p>
         </div>
+
+        <section class="wallpaper-links">
+          <h2 data-i18n="wallpaper"></h2>
+          <p class="hint" data-i18n="wallpaperHint"></p>
+          <p><a data-wallpaper="light" target="_blank" data-i18n="wallpaperLight"></a><a data-wallpaper="dark" target="_blank" data-i18n="wallpaperDark"></a></p>
+        </section>
       </form>
 
       <section id="about">

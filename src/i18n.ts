@@ -8,7 +8,8 @@ const UI_KEYS = [
   'customize', 'layout', 'zodiacSigns', 'show', 'hide', 'startMonth', 'topDay', 'topMonth', 'direction',
   'clockwise', 'counterClockwise', 'details', 'hemisphere', 'north', 'south', 'place', 'placeHint', 'timezone',
   'paper', 'downloadPdf', 'downloadPng', 'preparing', 'exportHint', 'exportError', 'loadError', 'unsupported',
-  'aboutTitle', 'about',
+  'aboutTitle', 'about', 'progress', 'color', 'notStarted',
+  'wallpaper', 'wallpaperHint', 'wallpaperLight', 'wallpaperDark',
 ] as const
 
 export type UiKey = (typeof UI_KEYS)[number]
@@ -42,6 +43,10 @@ export const translations: Record<Language, Translation> = {
       exportError: 'The export failed. Please try again.', loadError: 'The calendar could not be loaded. Please reload the page.',
       unsupported: 'Some characters cannot be drawn:', aboutTitle: 'How to read it',
       about: 'Each line marks the start of a day, heavier on Mondays and at the start of a month. New and full moons, solstices and equinoxes sit outside the ring, at their exact time in your time zone (without daylight saving).',
+      progress: 'Colour elapsed days', color: 'Colour',
+      notStarted: 'This calendar has not started yet: no day to colour.',
+      wallpaper: 'Live wallpaper', wallpaperLight: 'Open light version', wallpaperDark: 'Open dark version',
+      wallpaperHint: 'A full-screen page that colours one more day every day. Add its address to a live wallpaper app: Plash (Mac) or Lively Wallpaper (Windows).',
     },
   },
   es: {
@@ -62,6 +67,10 @@ export const translations: Record<Language, Translation> = {
       exportError: 'La exportación ha fallado. Inténtalo de nuevo.', loadError: 'No se pudo cargar el calendario. Recarga la página.',
       unsupported: 'Algunos caracteres no se pueden dibujar:', aboutTitle: 'Cómo leerlo',
       about: 'Cada línea marca el inicio de un día, más gruesa los lunes y a principios de mes. Las lunas nuevas y llenas, los solsticios y los equinoccios aparecen fuera del anillo, a su hora exacta en tu zona horaria (sin horario de verano).',
+      progress: 'Colorear los días pasados', color: 'Color',
+      notStarted: 'Este calendario aún no ha empezado: no hay días que colorear.',
+      wallpaper: 'Fondo de pantalla dinámico', wallpaperLight: 'Abrir versión clara', wallpaperDark: 'Abrir versión oscura',
+      wallpaperHint: 'Una página a pantalla completa que colorea un día más cada día. Añade su dirección a una app de fondos dinámicos: Plash (Mac) o Lively Wallpaper (Windows).',
     },
   },
   de: {
@@ -82,6 +91,10 @@ export const translations: Record<Language, Translation> = {
       exportError: 'Der Export ist fehlgeschlagen. Bitte versuche es erneut.', loadError: 'Der Kalender konnte nicht geladen werden. Bitte lade die Seite neu.',
       unsupported: 'Einige Zeichen können nicht dargestellt werden:', aboutTitle: 'So liest du ihn',
       about: 'Jede Linie markiert den Beginn eines Tages, kräftiger an Montagen und am Monatsanfang. Neu- und Vollmonde, Sonnenwenden und Tagundnachtgleichen stehen außerhalb des Rings, zur genauen Uhrzeit in deiner Zeitzone (ohne Sommerzeit).',
+      progress: 'Vergangene Tage einfärben', color: 'Farbe',
+      notStarted: 'Dieser Kalender hat noch nicht begonnen: keine Tage zum Einfärben.',
+      wallpaper: 'Dynamisches Hintergrundbild', wallpaperLight: 'Helle Version öffnen', wallpaperDark: 'Dunkle Version öffnen',
+      wallpaperHint: 'Eine Vollbildseite, die jeden Tag einen weiteren Tag einfärbt. Füge ihre Adresse in einer App für Live-Hintergründe hinzu: Plash (Mac) oder Lively Wallpaper (Windows).',
     },
   },
   fr: {
@@ -102,6 +115,10 @@ export const translations: Record<Language, Translation> = {
       exportError: 'L’export a échoué. Veuillez réessayer.', loadError: 'Le calendrier n’a pas pu être chargé. Veuillez recharger la page.',
       unsupported: 'Certains caractères ne peuvent pas être dessinés :', aboutTitle: 'Comment le lire',
       about: 'Chaque trait marque le début d’un jour, plus appuyé le lundi et en début de mois. Nouvelles et pleines lunes, solstices et équinoxes figurent hors de l’anneau, à leur heure exacte dans votre fuseau (sans heure d’été).',
+      progress: 'Colorer les jours écoulés', color: 'Couleur',
+      notStarted: 'Ce calendrier n’a pas encore commencé : aucun jour à colorer.',
+      wallpaper: 'Fond d’écran dynamique', wallpaperLight: 'Ouvrir la version claire', wallpaperDark: 'Ouvrir la version sombre',
+      wallpaperHint: 'Une page plein écran qui colorie un jour de plus chaque jour. Ajoutez son adresse dans une app de fond d’écran animé : Plash (Mac) ou Lively Wallpaper (Windows).',
     },
   },
 }

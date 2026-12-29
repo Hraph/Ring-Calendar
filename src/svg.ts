@@ -1,4 +1,4 @@
-import { CENTER, SIZE, type Command, type PathShape, type RayShape, type Shape } from './geometry'
+import { CENTER, SIZE, type Command, type PathShape, type RayShape, type Rgb, type Shape } from './geometry'
 
 const n = (value: number) => String(Math.round(value * 10) / 10)
 
@@ -10,15 +10,17 @@ const color = (gray: number) => {
   return `rgb(${v},${v},${v})`
 }
 
+const rgb = (c: Rgb) => `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`
+
 const renderPath = (shape: PathShape) =>
-  `<path fill="${color(shape.gray)}"${shape.evenOdd ? ' fill-rule="evenodd"' : ''} d="${pathData(shape.commands)}"/>`
+  `<path fill="${shape.color ? rgb(shape.color) : color(shape.gray)}"${shape.evenOdd ? ' fill-rule="evenodd"' : ''} d="${pathData(shape.commands)}"/>`
 
 /** Inner SVG markup of a scene. `prefix` keeps gradient ids unique in the page. */
 export function renderShapes(shapes: Shape[], prefix = 'ray'): string {
   const gradients = new Map<string, string>()
-  const fillOf = ({ gray, solidAt }: RayShape) => {
+  const fillOf = ({ gray, solidAt, background = [1, 1, 1] }: RayShape) => {
     if (solidAt === 0) return color(gray)
-    const key = `${gray}/${solidAt}`
+    const key = `${gray}/${solidAt}/${rgb(background)}`
     let id = gradients.get(key)
     if (!id) gradients.set(key, (id = `${prefix}${gradients.size}`))
     return `url(#${id})`
@@ -30,9 +32,9 @@ export function renderShapes(shapes: Shape[], prefix = 'ray'): string {
       ` fill="${fillOf(shape)}" transform="translate(${CENTER} ${CENTER}) rotate(${degrees})"/>`
   }).join('')
   const defs = [...gradients].map(([key, id]) => {
-    const [gray, solidAt] = key.split('/').map(Number)
-    return `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff"/>` +
-      `<stop offset="${solidAt}" stop-color="${color(gray)}"/></linearGradient>`
+    const [gray, solidAt, background] = key.split('/')
+    return `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${background}"/>` +
+      `<stop offset="${solidAt}" stop-color="${color(Number(gray))}"/></linearGradient>`
   }).join('')
   return `<defs>${defs}</defs>${body}`
 }

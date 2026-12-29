@@ -2,14 +2,14 @@ import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
 import { parse } from 'opentype.js'
 import { describe, expect, it } from 'vitest'
-import { defaultConfig, LANGUAGES, sanitizeConfig, toQuery, type CalendarConfig } from '../src/config'
+import { defaultConfig, LANGUAGES, ringYear, sanitizeConfig, toQuery, wallpaperConfig, wallpaperQuery, wallpaperTheme, type CalendarConfig } from '../src/config'
 import { polar, SIZE } from '../src/geometry'
 import { monthNames, weekdayNames } from '../src/i18n'
 import { PAPERS, renderPdf, type Paper } from '../src/pdf'
 import { buildScene } from '../src/scene'
 import { renderSvg } from '../src/svg'
 import { unsupportedCharacters, type Fonts } from '../src/text'
-import { buildTimeline } from '../src/timeline'
+import { buildTimeline, dayIndex } from '../src/timeline'
 
 const font = (name: string) => {
   const file = readFileSync(`node_modules/@fontsource/${name}-normal.woff`)
@@ -64,6 +64,56 @@ describe('timeline', () => {
     for (let year = 2020; year < 2050; year++) {
       expect(buildTimeline({ ...base, year, startMonth: (year % 12) + 1 }).sun).toHaveLength(12)
     }
+  })
+})
+
+describe('progress', () => {
+  const index = (options: Partial<CalendarConfig>, today: Date) => {
+    const config = { ...base, ...options }
+    return dayIndex(buildTimeline(config), today, config.yearless)
+  }
+  const colors = (today: Date, options: Partial<CalendarConfig> = {}) =>
+    buildScene({ ...base, progress: true, ...options }, fonts, today).filter((s) => s.type === 'path' && s.color).length
+
+  it('locates the current day, whatever the hour', () => {
+    expect(index({}, new Date(2027, 0, 1, 0, 1))).toBe(0)
+    expect(index({}, new Date(2027, 11, 31, 23, 59))).toBe(364)
+    expect(index({}, new Date(2026, 11, 31))).toBe(-1)
+    expect(index({ startMonth: 4 }, new Date(2028, 1, 29))).toBe(334)
+    expect(index({ yearless: true }, new Date(2027, 2, 1))).toBe(60)
+  })
+
+  it('finds the year of the running ring', () => {
+    expect(ringYear(new Date(2027, 2, 31), 4)).toBe(2026)
+    expect(ringYear(new Date(2027, 3, 1), 4)).toBe(2027)
+  })
+
+  it('colours past days, today and its pointer', () => {
+    expect(colors(new Date(2026, 5, 1))).toBe(0) // not started
+    expect(colors(new Date(2027, 0, 1))).toBe(2) // no past day yet
+    expect(colors(new Date(2027, 5, 1))).toBe(3)
+    expect(colors(new Date(2028, 5, 1))).toBe(1) // over: fully coloured
+    expect(colors(new Date(2027, 5, 1), { progress: false })).toBe(0)
+  })
+
+  it('only accepts hexadecimal colours', () => {
+    expect(sanitizeConfig({ color: '#12ABef' }, base).color).toBe('#12abef')
+    expect(sanitizeConfig({ color: '"/><script>' }, base).color).toBe(base.color)
+  })
+})
+
+describe('wallpaper', () => {
+  it('follows the running year and keeps the settings', () => {
+    const query = Object.fromEntries(new URLSearchParams(wallpaperQuery({ ...base, color: '#123456', startMonth: 4 }, 'dark')))
+    expect(wallpaperTheme(query)).toBe('dark')
+    expect(query).not.toHaveProperty('year')
+    const config = wallpaperConfig(sanitizeConfig(query, base), new Date(2030, 1, 1))
+    expect(config).toMatchObject({ year: 2029, progress: true, color: '#123456', startMonth: 4 })
+  })
+
+  it('ignores unknown themes', () => {
+    expect(wallpaperTheme({})).toBeNull()
+    expect(wallpaperTheme({ wallpaper: 'x y' })).toBeNull()
   })
 })
 

@@ -1,9 +1,9 @@
 import type { CalendarConfig } from './config'
-import { annulus, CENTER, placeAt, polar, rect, transform, type Command, type Shape } from './geometry'
+import { annulus, CENTER, placeAt, polar, polygon, rect, sector, transform, type Command, type Rgb, type Shape } from './geometry'
 import { monthNames, translations, weekdayNames } from './i18n'
-import { iconAt } from './icons'
+import { iconAt, type IconKind } from './icons'
 import { curvedText, straightText, textWidth, type Fonts, type Run } from './text'
-import { buildTimeline } from './timeline'
+import { buildTimeline, dayIndex } from './timeline'
 
 const R = {
   outer: 3700,
@@ -31,7 +31,17 @@ function dottedLine(angle: number, from: number, to: number): Command[] {
   return out
 }
 
-export function buildScene(config: CalendarConfig, fonts: Fonts): Shape[] {
+/** Mixes a #rrggbb colour with white, keeping the text above it readable. */
+const tint = (hex: string, strength: number): Rgb =>
+  [1, 3, 5].map((i) => 1 - strength * (1 - parseInt(hex.slice(i, i + 2), 16) / 255)) as Rgb
+
+/** Icons trading places when black and white are swapped, so that a full moon stays bright. */
+const INVERTED: Record<IconKind, IconKind> = {
+  full: 'new', new: 'full', summer: 'winter', winter: 'summer', equinox: 'equinox',
+}
+
+/** `inverted` prepares the scene for a display that swaps black and white. */
+export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(), inverted = false): Shape[] {
   const timeline = buildTimeline(config)
   const { total, months, days, sun, moons, top } = timeline
   const t = translations[config.language]
@@ -40,10 +50,30 @@ export function buildScene(config: CalendarConfig, fonts: Fonts): Shape[] {
   const direction = config.clockwise ? 1 : -1
   const angleOf = (at: number) => (direction * TAU * (at - top)) / total
 
+  const shown = (kind: IconKind) => (inverted ? INVERTED[kind] : kind)
+
   const shapes: Shape[] = []
   // Glyphs of the same tone are merged to keep the output light.
   const black: Command[] = []
   const soft: Command[] = []
+
+  // Elapsed days, below everything else
+  const today = config.progress ? dayIndex(timeline, now, config.yearless) : -1
+  const elapsed = Math.min(total, Math.max(0, today))
+  const pastColor = tint(config.color, inverted ? 0.6 : 0.35)
+  const todayColor = tint(config.color, inverted ? 1 : 0.65)
+  if (elapsed > 0) {
+    shapes.push({ type: 'path', gray: 0, color: pastColor, commands: sector(angleOf(0), angleOf(elapsed), R.inner, R.outer) })
+  }
+  if (today >= 0 && today < total) {
+    shapes.push({ type: 'path', gray: 0, color: todayColor, commands: sector(angleOf(today), angleOf(today + 1), R.inner, R.outer) })
+    const pointer = polygon([[0, -R.outer - 10], [34, -R.outer - 66], [-34, -R.outer - 66]])
+    shapes.push({
+      type: 'path', gray: 0, color: tint(config.color, 1),
+      commands: transform(pointer, placeAt(CENTER, CENTER, angleOf(today + 0.5))),
+    })
+  }
+  const backgroundOf = (index: number) => (index < elapsed ? pastColor : index === today ? todayColor : undefined)
 
   // Rings
   shapes.push({ type: 'path', gray: 0.87, evenOdd: true, commands: annulus(CENTER, CENTER, R.outer, 8) })
@@ -57,7 +87,7 @@ export function buildScene(config: CalendarConfig, fonts: Fonts): Shape[] {
     const angle = angleOf(index)
     if (day === 1) {
       const outer = index === 0 && !config.yearless ? R.outer + 170 : R.outer
-      shapes.push({ type: 'ray', angle, inner: R.inner, outer, width: 7, gray: 0, solidAt: classic ? SOLID : 0.06 })
+      shapes.push({ type: 'ray', angle, inner: R.inner, outer, width: 7, gray: 0, solidAt: classic ? SOLID : 0.06, background: backgroundOf(index) })
     } else {
       const monday = weekday === 1
       shapes.push({
@@ -65,6 +95,7 @@ export function buildScene(config: CalendarConfig, fonts: Fonts): Shape[] {
         width: monday ? 6 : 4,
         gray: classic ? (monday ? 0 : 0.1) : monday ? 0.45 : 0.7,
         solidAt: classic ? 0.5 : 0.8,
+        background: backgroundOf(index),
       })
     }
   }
@@ -157,13 +188,13 @@ export function buildScene(config: CalendarConfig, fonts: Fonts): Shape[] {
         soft.push(...dottedLine(angle, R.outer + 10, R.sunLabel - 45))
         black.push(...curvedText([{ stack: fonts.regular, text: t.events[kind], size: 62 }], angle, R.sunLabel))
       } else {
-        shapes.push(...iconAt(kind, placeAt(...polar(angle, R.sunIcon))))
+        shapes.push(...iconAt(shown(kind), placeAt(...polar(angle, R.sunIcon))))
       }
     }
     for (const { kind, at } of moons) {
       const angle = angleOf(at)
       if (classic) soft.push(...dottedLine(angle, R.outer + 10, R.icon - 50))
-      shapes.push(...iconAt(kind, placeAt(...polar(angle, R.icon))))
+      shapes.push(...iconAt(shown(kind), placeAt(...polar(angle, R.icon))))
     }
   }
 
