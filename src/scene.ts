@@ -31,17 +31,25 @@ function dottedLine(angle: number, from: number, to: number): Command[] {
   return out
 }
 
-/** Mixes a #rrggbb colour with white, keeping the text above it readable. */
-const tint = (hex: string, strength: number): Rgb =>
-  [1, 3, 5].map((i) => 1 - strength * (1 - parseInt(hex.slice(i, i + 2), 16) / 255)) as Rgb
+/** Mixes a #rrggbb colour with the paper, white or black. */
+const tint = (hex: string, strength: number, dark: boolean): Rgb =>
+  [1, 3, 5].map((i) => {
+    const value = (parseInt(hex.slice(i, i + 2), 16) / 255) * strength
+    return dark ? value : value + 1 - strength
+  }) as Rgb
 
-/** Icons trading places when black and white are swapped, so that a full moon stays bright. */
-const INVERTED: Record<IconKind, IconKind> = {
+/** Drawn in white, a filled disc is bright: swapping keeps full moons bright and new moons dark. */
+const DARK_ICONS: Record<IconKind, IconKind> = {
   full: 'new', new: 'full', summer: 'winter', winter: 'summer', equinox: 'equinox',
 }
 
-/** `inverted` prepares the scene for a display that swaps black and white. */
-export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(), inverted = false): Shape[] {
+const toDark = (shape: Shape): Shape =>
+  shape.type === 'ray'
+    ? { ...shape, gray: 1 - shape.gray, background: shape.background ?? [0, 0, 0] }
+    : { ...shape, gray: 1 - shape.gray }
+
+/** `dark` draws in white, for a black background. */
+export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(), dark = false): Shape[] {
   const timeline = buildTimeline(config)
   const { total, months, days, sun, moons, top } = timeline
   const t = translations[config.language]
@@ -50,7 +58,7 @@ export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(
   const direction = config.clockwise ? 1 : -1
   const angleOf = (at: number) => (direction * TAU * (at - top)) / total
 
-  const shown = (kind: IconKind) => (inverted ? INVERTED[kind] : kind)
+  const shown = (kind: IconKind) => (dark ? DARK_ICONS[kind] : kind)
 
   const shapes: Shape[] = []
   // Glyphs of the same tone are merged to keep the output light.
@@ -60,8 +68,8 @@ export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(
   // Elapsed days, below everything else
   const today = config.progress ? dayIndex(timeline, now, config.yearless) : -1
   const elapsed = Math.min(total, Math.max(0, today))
-  const pastColor = tint(config.color, inverted ? 0.6 : 0.35)
-  const todayColor = tint(config.color, inverted ? 1 : 0.65)
+  const pastColor = tint(config.color, 0.35, dark)
+  const todayColor = tint(config.color, 0.65, dark)
   if (elapsed > 0) {
     shapes.push({ type: 'path', gray: 0, color: pastColor, commands: sector(angleOf(0), angleOf(elapsed), R.inner, R.outer) })
   }
@@ -69,7 +77,7 @@ export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(
     shapes.push({ type: 'path', gray: 0, color: todayColor, commands: sector(angleOf(today), angleOf(today + 1), R.inner, R.outer) })
     const pointer = polygon([[0, -R.outer - 10], [34, -R.outer - 66], [-34, -R.outer - 66]])
     shapes.push({
-      type: 'path', gray: 0, color: tint(config.color, 1),
+      type: 'path', gray: 0, color: tint(config.color, 1, dark),
       commands: transform(pointer, placeAt(CENTER, CENTER, angleOf(today + 0.5))),
     })
   }
@@ -210,5 +218,5 @@ export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(
   if (place) centred(fonts.regular, place, timeline.title ? 190 : 320, timeline.title ? 310 : 0)
 
   shapes.push({ type: 'path', gray: 0.5, commands: soft }, { type: 'path', gray: 0, commands: black })
-  return shapes
+  return dark ? shapes.map(toDark) : shapes
 }

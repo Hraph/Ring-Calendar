@@ -5,6 +5,7 @@ import {
   daysInMonth, defaultConfig, LANGUAGES, MAX_YEAR, MIN_YEAR, ringYear, sanitizeConfig, toQuery, wallpaperConfig,
   wallpaperQuery, wallpaperTheme, type CalendarConfig, type WallpaperTheme,
 } from './config'
+import wallpapers from '../wallpapers.json'
 import { loadFonts } from './fonts'
 import type { Shape } from './geometry'
 import { monthNames, translations, type UiKey } from './i18n'
@@ -49,6 +50,33 @@ function setOptions(select: HTMLSelectElement, options: [string | number, string
 
 const formatOffset = (hours: number) => `UTC${hours < 0 ? '−' : '+'}${Math.abs(hours)}`
 
+function linkItem(label: string, url: string): HTMLLIElement {
+  const link = Object.assign(document.createElement('a'), { href: url, target: '_blank', textContent: label })
+  const copy = Object.assign(document.createElement('button'), { type: 'button', textContent: ui('copy') })
+  copy.setAttribute('aria-label', `${ui('copy')} (${label})`)
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      copy.textContent = ui('copied')
+    } catch {
+      // Clipboard refused: let the user copy it by hand.
+      prompt(ui('copy'), url)
+    }
+  })
+  const item = document.createElement('li')
+  item.append(link, copy)
+  return item
+}
+
+function renderWallpaperLinks() {
+  const page = location.origin + location.pathname
+  const label = (theme: WallpaperTheme | null) => ui(theme === 'dark' ? 'dark' : 'light')
+  $('#computer-links').replaceChildren(...(['light', 'dark'] as const).map((theme) =>
+    linkItem(label(theme), `${page}?${wallpaperQuery(config, theme)}`)))
+  $('#phone-links').replaceChildren(...wallpapers.images.map(({ name, settings }) =>
+    linkItem(label(wallpaperTheme(Object.fromEntries(new URLSearchParams(settings)))), new URL(`wallpaper/${name}.png`, page).href)))
+}
+
 /** Reflects the configuration in every control and label. */
 function syncForm() {
   document.documentElement.lang = config.language
@@ -76,9 +104,7 @@ function syncForm() {
   $('#progress-hint').hidden = !notStarted
   $('#progress-hint').textContent = notStarted ? ui('notStarted') : ''
 
-  document.querySelectorAll<HTMLAnchorElement>('[data-wallpaper]').forEach((link) => {
-    link.href = `?${wallpaperQuery(config, link.dataset.wallpaper as WallpaperTheme)}`
-  })
+  renderWallpaperLinks()
 
   field('year').disabled = config.yearless
   $('#start-month-field').hidden = config.yearless

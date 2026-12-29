@@ -110,7 +110,11 @@ button:disabled { cursor: wait; opacity: 0.6; }
 
 .wallpaper-links { text-align: center; }
 .wallpaper-links p { margin: 0; }
-.wallpaper-links a { display: inline-block; padding: 10px 12px; color: var(--ink); font-size: 14px; text-underline-offset: 4px; }
+.wallpaper-links h3 { margin: 20px 0 4px; font-size: 14px; font-weight: 500; }
+.wallpaper-links ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.wallpaper-links li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+.wallpaper-links a { padding: 10px 0; color: var(--ink); font-size: 14px; text-underline-offset: 4px; }
+.wallpaper-links button { min-height: 36px; padding: 0 12px; border-color: var(--line); font-size: 13px; }
 
 /* Full-screen calendar, meant for live wallpaper apps */
 .wallpaper { overflow: hidden; }
@@ -118,5 +122,3 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .wallpaper main { display: grid; place-items: center; height: 100vh; padding: 0; }
 .wallpaper #preview { width: 92vmin; max-width: none; margin: 0; }
 .wallpaper.dark { background: #000; }
-/* Swaps black and white while keeping the hue of the progress colour. */
-.wallpaper.dark #preview { filter: invert(1) hue-rotate(180deg); }

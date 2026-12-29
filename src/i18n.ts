@@ -9,7 +9,7 @@ const UI_KEYS = [
   'clockwise', 'counterClockwise', 'details', 'hemisphere', 'north', 'south', 'place', 'placeHint', 'timezone',
   'paper', 'downloadPdf', 'downloadPng', 'preparing', 'exportHint', 'exportError', 'loadError', 'unsupported',
   'aboutTitle', 'about', 'progress', 'color', 'notStarted',
-  'wallpaper', 'wallpaperHint', 'wallpaperLight', 'wallpaperDark',
+  'wallpaper', 'light', 'dark', 'computer', 'computerHint', 'phone', 'phoneHint', 'copy', 'copied',
 ] as const
 
 export type UiKey = (typeof UI_KEYS)[number]
@@ -45,8 +45,10 @@ export const translations: Record<Language, Translation> = {
       about: 'Each line marks the start of a day, heavier on Mondays and at the start of a month. New and full moons, solstices and equinoxes sit outside the ring, at their exact time in your time zone (without daylight saving).',
       progress: 'Colour elapsed days', color: 'Colour',
       notStarted: 'This calendar has not started yet: no day to colour.',
-      wallpaper: 'Live wallpaper', wallpaperLight: 'Open light version', wallpaperDark: 'Open dark version',
-      wallpaperHint: 'A full-screen page that colours one more day every day. Add its address to a live wallpaper app: Plash (Mac) or Lively Wallpaper (Windows).',
+      wallpaper: 'Live wallpaper', light: 'Light version', dark: 'Dark version', computer: 'Computer',
+      computerHint: 'This full-screen page uses your settings and colours one more day every day. Paste its address into Plash (Mac) or Lively Wallpaper (Windows).',
+      phone: 'Phone', copy: 'Copy address', copied: 'Copied',
+      phoneHint: 'An image redrawn every night at the same address, with the settings of the site, not yours. An automation can apply it every morning: Shortcuts on iPhone, an automation app on Android.',
     },
   },
   es: {
@@ -69,8 +71,10 @@ export const translations: Record<Language, Translation> = {
       about: 'Cada línea marca el inicio de un día, más gruesa los lunes y a principios de mes. Las lunas nuevas y llenas, los solsticios y los equinoccios aparecen fuera del anillo, a su hora exacta en tu zona horaria (sin horario de verano).',
       progress: 'Colorear los días pasados', color: 'Color',
       notStarted: 'Este calendario aún no ha empezado: no hay días que colorear.',
-      wallpaper: 'Fondo de pantalla dinámico', wallpaperLight: 'Abrir versión clara', wallpaperDark: 'Abrir versión oscura',
-      wallpaperHint: 'Una página a pantalla completa que colorea un día más cada día. Añade su dirección a una app de fondos dinámicos: Plash (Mac) o Lively Wallpaper (Windows).',
+      wallpaper: 'Fondo de pantalla dinámico', light: 'Versión clara', dark: 'Versión oscura', computer: 'Ordenador',
+      computerHint: 'Esta página a pantalla completa usa tus ajustes y colorea un día más cada día. Pega su dirección en Plash (Mac) o Lively Wallpaper (Windows).',
+      phone: 'Teléfono', copy: 'Copiar dirección', copied: 'Copiada',
+      phoneHint: 'Una imagen redibujada cada noche en la misma dirección, con los ajustes del sitio, no los tuyos. Una automatización puede aplicarla cada mañana: Atajos en iPhone, una app de automatización en Android.',
     },
   },
   de: {
@@ -93,8 +97,10 @@ export const translations: Record<Language, Translation> = {
       about: 'Jede Linie markiert den Beginn eines Tages, kräftiger an Montagen und am Monatsanfang. Neu- und Vollmonde, Sonnenwenden und Tagundnachtgleichen stehen außerhalb des Rings, zur genauen Uhrzeit in deiner Zeitzone (ohne Sommerzeit).',
       progress: 'Vergangene Tage einfärben', color: 'Farbe',
       notStarted: 'Dieser Kalender hat noch nicht begonnen: keine Tage zum Einfärben.',
-      wallpaper: 'Dynamisches Hintergrundbild', wallpaperLight: 'Helle Version öffnen', wallpaperDark: 'Dunkle Version öffnen',
-      wallpaperHint: 'Eine Vollbildseite, die jeden Tag einen weiteren Tag einfärbt. Füge ihre Adresse in einer App für Live-Hintergründe hinzu: Plash (Mac) oder Lively Wallpaper (Windows).',
+      wallpaper: 'Dynamisches Hintergrundbild', light: 'Helle Version', dark: 'Dunkle Version', computer: 'Computer',
+      computerHint: 'Diese Vollbildseite nutzt deine Einstellungen und färbt jeden Tag einen weiteren Tag ein. Füge ihre Adresse in Plash (Mac) oder Lively Wallpaper (Windows) ein.',
+      phone: 'Handy', copy: 'Adresse kopieren', copied: 'Kopiert',
+      phoneHint: 'Ein Bild, das jede Nacht unter derselben Adresse neu gezeichnet wird, mit den Einstellungen der Website, nicht deinen. Eine Automation kann es jeden Morgen anwenden: Kurzbefehle auf dem iPhone, eine Automations-App auf Android.',
     },
   },
   fr: {
@@ -117,8 +123,10 @@ export const translations: Record<Language, Translation> = {
       about: 'Chaque trait marque le début d’un jour, plus appuyé le lundi et en début de mois. Nouvelles et pleines lunes, solstices et équinoxes figurent hors de l’anneau, à leur heure exacte dans votre fuseau (sans heure d’été).',
       progress: 'Colorer les jours écoulés', color: 'Couleur',
       notStarted: 'Ce calendrier n’a pas encore commencé : aucun jour à colorer.',
-      wallpaper: 'Fond d’écran dynamique', wallpaperLight: 'Ouvrir la version claire', wallpaperDark: 'Ouvrir la version sombre',
-      wallpaperHint: 'Une page plein écran qui colorie un jour de plus chaque jour. Ajoutez son adresse dans une app de fond d’écran animé : Plash (Mac) ou Lively Wallpaper (Windows).',
+      wallpaper: 'Fond d’écran dynamique', light: 'Version claire', dark: 'Version sombre', computer: 'Ordinateur',
+      computerHint: 'Cette page plein écran reprend vos réglages et colorie un jour de plus chaque jour. Collez son adresse dans Plash (Mac) ou Lively Wallpaper (Windows).',
+      phone: 'Téléphone', copy: 'Copier l’adresse', copied: 'Copiée',
+      phoneHint: 'Une image redessinée chaque nuit à la même adresse, avec les réglages du site, pas les vôtres. Une automatisation peut l’appliquer chaque matin : Raccourcis sur iPhone, une app d’automatisation sur Android.',
     },
   },
 }

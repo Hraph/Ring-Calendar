@@ -1,0 +1,17 @@
+{
+  "timeZone": "Europe/Paris",
+  "images": [
+    {
+      "name": "phone-dark",
+      "width": 1290,
+      "height": 2796,
+      "settings": "variant=minimal&language=fr&timezone=1&color=%23f0a030&wallpaper=dark"
+    },
+    {
+      "name": "phone-light",
+      "width": 1290,
+      "height": 2796,
+      "settings": "variant=minimal&language=fr&timezone=1&color=%23f0a030&wallpaper=light"
+    }
+  ]
+}
