@@ -45,9 +45,10 @@ export const renderSvg = (shapes: Shape[], pixels: number = SIZE): string =>
 
 /** Portrait or landscape image; on phones the ring sits lower, clear of the clock. */
 export function renderWallpaper(shapes: Shape[], width: number, height: number, dark: boolean): string {
-  const side = Math.min(width, height) * 0.96
-  const x = (width - side) / 2
-  const y = (height - side) * (height > width ? 0.6 : 0.5)
+  // Whole pixels, with an even margin, keep the ring exactly centred.
+  const x = Math.round(Math.min(width, height) * 0.02 + Math.max(0, width - height) / 2)
+  const side = width - 2 * x
+  const y = Math.round((height - side) * (height > width ? 0.6 : 0.5))
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
     `<rect width="100%" height="100%" fill="${dark ? '#000' : '#fff'}"/>` +
     `<svg x="${x}" y="${y}" width="${side}" height="${side}" viewBox="0 0 ${SIZE} ${SIZE}">${renderShapes(shapes)}</svg></svg>`

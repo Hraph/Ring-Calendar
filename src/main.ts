@@ -10,7 +10,7 @@ import type { Shape } from './geometry'
 import { monthNames, translations, type UiKey } from './i18n'
 import { iconAt, type IconKind } from './icons'
 import { PAPERS, renderPdf, type Paper } from './pdf'
-import { phoneImage } from './phone'
+import { DEFAULT_FORMAT, detectFormat, PHONE_FORMATS, phoneImage } from './phone'
 import { renderPng } from './png'
 import { buildScene } from './scene'
 import { renderShapes } from './svg'
@@ -22,6 +22,7 @@ const $ = <T extends Element = HTMLElement>(selector: string): T => document.que
 const form = $<HTMLFormElement>('#form')
 const field = <T extends HTMLElement = HTMLSelectElement>(name: string) => form.elements.namedItem(name) as unknown as T
 const paper = $<HTMLSelectElement>('#paper')
+const phoneFormat = $<HTMLSelectElement>('#phone-format')
 
 function initialConfig(): CalendarConfig {
   const base = defaultConfig(new Date(), navigator.language)
@@ -74,7 +75,7 @@ function renderWallpaperLinks() {
   $('#computer-links').replaceChildren(...themes.map((theme) =>
     linkItem(ui(theme), `${page}?${wallpaperQuery(config, theme)}`)))
   $('#phone-links').replaceChildren(...themes.map((theme) =>
-    linkItem(ui(theme), new URL(`wallpaper/${phoneImage(config, theme)}`, page).href)))
+    linkItem(ui(theme), new URL(`wallpaper/${phoneImage(config, theme, PHONE_FORMATS[phoneFormat.selectedIndex])}`, page).href)))
 }
 
 /** Reflects the configuration in every control and label. */
@@ -212,6 +213,11 @@ exportButtons[0].addEventListener('click', () => runExport(exportButtons[0], asy
 exportButtons[1].addEventListener('click', () => runExport(exportButtons[1], async () => {
   download((await renderPng(scene)).blob, '.png')
 }))
+
+const phone = detectFormat(screen.width, screen.height, devicePixelRatio) ?? DEFAULT_FORMAT
+setOptions(phoneFormat, PHONE_FORMATS.map(({ id, width, height, models }) =>
+  [id, `${models}${id ? '' : ', Android'} (${width} × ${height})`]), phone.id)
+phoneFormat.addEventListener('change', renderWallpaperLinks)
 
 setOptions(paper, Object.entries(PAPERS).map(([name, [w, h]]) => [name, `${name} (${w} × ${h} mm)`]), 'A3')
 render()

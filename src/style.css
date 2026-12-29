@@ -111,6 +111,7 @@ button:disabled { cursor: wait; opacity: 0.6; }
 .wallpaper-links { text-align: center; }
 .wallpaper-links p { margin: 0; }
 .wallpaper-links h3 { margin: 20px 0 4px; font-size: 14px; font-weight: 500; }
+.wallpaper-links label { margin-top: 12px; text-align: left; }
 .wallpaper-links ul { margin: 8px 0 0; padding: 0; list-style: none; }
 .wallpaper-links li { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
 .wallpaper-links a { padding: 10px 0; color: var(--ink); font-size: 14px; text-underline-offset: 4px; }

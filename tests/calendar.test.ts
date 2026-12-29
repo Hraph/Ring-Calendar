@@ -5,7 +5,7 @@ import { defaultConfig, LANGUAGES, ringYear, sanitizeConfig, toQuery, wallpaperC
 import { polar, SIZE } from '../src/geometry'
 import { monthNames, weekdayNames } from '../src/i18n'
 import { PAPERS, renderPdf, type Paper } from '../src/pdf'
-import { phoneImage, phoneImages } from '../src/phone'
+import { DEFAULT_FORMAT, detectFormat, PHONE_FORMATS, phoneDrawings, phoneImage } from '../src/phone'
 import { buildScene } from '../src/scene'
 import { renderSvg, renderWallpaper } from '../src/svg'
 import { unsupportedCharacters } from '../src/text'
@@ -127,14 +127,27 @@ describe('wallpaper', () => {
     expect(svg).toContain('x="20" y="624" width="960"')
   })
 
+  it('recognises an iPhone from its screen', () => {
+    expect(detectFormat(402, 874, 3)?.models).toContain('17 Pro')
+    expect(detectFormat(414, 896, 2)?.models).toBe('iPhone 11')
+    expect(detectFormat(414, 896, 3)?.models).toBe('iPhone 11 Pro Max')
+    expect(detectFormat(430, 932, 3)).toBe(DEFAULT_FORMAT)
+    expect(detectFormat(1920, 1080, 1)).toBeUndefined()
+  })
+
   it('draws an image for every address the site can give', () => {
-    const files = phoneImages(new Date(2027, 5, 1)).map((image) => image.file)
-    expect(new Set(files).size).toBe(32)
+    const files = phoneDrawings(new Date(2027, 5, 1)).flatMap(({ config, theme }) =>
+      PHONE_FORMATS.map((format) => phoneImage(config, theme, format)))
+    expect(new Set(files).size).toBe(320)
+    // Address already in use on phones: it must not change.
+    expect(phoneImage({ variant: 'minimal', language: 'fr', seasonColors: true }, 'dark')).toBe('phone-minimal-fr-seasons-dark.png')
     for (const variant of ['minimal', 'classic'] as const) {
       for (const language of LANGUAGES) {
         for (const seasonColors of [true, false]) {
           for (const theme of ['light', 'dark'] as const) {
-            expect(files).toContain(phoneImage({ variant, language, seasonColors }, theme))
+            for (const format of PHONE_FORMATS) {
+              expect(files).toContain(phoneImage({ variant, language, seasonColors }, theme, format))
+            }
           }
         }
       }

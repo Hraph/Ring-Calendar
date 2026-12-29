@@ -33,14 +33,15 @@ Chaque push sur `main` publie le site via GitHub Actions. À faire une seule foi
 
 ## Fond d'écran pour téléphone
 
-Chaque nuit, GitHub Actions redessine 32 images et les publie à des adresses fixes :
+Chaque nuit, GitHub Actions redessine 320 images (32 par format d'écran) et les publie à des adresses fixes :
 
-`https://hraph.github.io/Ring-Calendar/wallpaper/phone-<style>-<langue>-<couleurs>-<thème>.png`
+`https://hraph.github.io/Ring-Calendar/wallpaper/<format>/phone-<style>-<langue>-<couleurs>-<thème>.png`
 
+- format : résolution exacte de l'iPhone 11 au 17, par exemple `1206x2622` ; sans dossier, 1290 × 2796
 - style : `minimal`, `classic` ; langue : `fr`, `en`, `es`, `de`
 - couleurs : `plain` (orange), `seasons` ; thème : `light`, `dark`
 
-Le site donne l'adresse correspondant aux réglages choisis. Taille et fuseau horaire se changent dans `src/phone.ts`.
+Le site donne l'adresse correspondant aux réglages choisis. Formats et fuseau horaire se changent dans `src/phone.ts`.
 `npm run wallpapers` génère les images en local, après `npm run build`. Elles ne sont jamais commitées.
 
 GitHub suspend les tâches planifiées d'un dépôt public après 60 jours sans activité : il faut alors
