@@ -42,3 +42,13 @@ export function renderShapes(shapes: Shape[], prefix = 'ray'): string {
 export const renderSvg = (shapes: Shape[], pixels: number = SIZE): string =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${pixels}" height="${pixels}" viewBox="0 0 ${SIZE} ${SIZE}">` +
   `<rect width="${SIZE}" height="${SIZE}" fill="#fff"/>${renderShapes(shapes)}</svg>`
+
+/** Portrait or landscape image; on phones the ring sits lower, clear of the clock. */
+export function renderWallpaper(shapes: Shape[], width: number, height: number, dark: boolean): string {
+  const side = Math.min(width, height) * 0.96
+  const x = (width - side) / 2
+  const y = (height - side) * (height > width ? 0.6 : 0.5)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+    `<rect width="100%" height="100%" fill="${dark ? '#000' : '#fff'}"/>` +
+    `<svg x="${x}" y="${y}" width="${side}" height="${side}" viewBox="0 0 ${SIZE} ${SIZE}">${renderShapes(shapes)}</svg></svg>`
+}

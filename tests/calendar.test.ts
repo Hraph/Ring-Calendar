@@ -1,27 +1,17 @@
-import { readFileSync } from 'node:fs'
 import { inflateSync } from 'node:zlib'
-import { parse } from 'opentype.js'
 import { describe, expect, it } from 'vitest'
+import { nodeFonts } from '../scripts/fonts'
 import { defaultConfig, LANGUAGES, ringYear, sanitizeConfig, toQuery, wallpaperConfig, wallpaperQuery, wallpaperTheme, type CalendarConfig } from '../src/config'
 import { polar, SIZE } from '../src/geometry'
 import { monthNames, weekdayNames } from '../src/i18n'
 import { PAPERS, renderPdf, type Paper } from '../src/pdf'
 import { buildScene } from '../src/scene'
-import { renderSvg } from '../src/svg'
-import { unsupportedCharacters, type Fonts } from '../src/text'
+import { renderSvg, renderWallpaper } from '../src/svg'
+import { unsupportedCharacters } from '../src/text'
 import { buildTimeline, dayIndex } from '../src/timeline'
+import wallpapers from '../wallpapers.json'
 
-const font = (name: string) => {
-  const file = readFileSync(`node_modules/@fontsource/${name}-normal.woff`)
-  return parse(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer)
-}
-const fonts: Fonts = {
-  regular: [font('jost/files/jost-latin-400'), font('jost/files/jost-latin-ext-400')],
-  medium: [font('jost/files/jost-latin-500')],
-  mono: [font('jetbrains-mono/files/jetbrains-mono-latin-400')],
-  monoBold: [font('jetbrains-mono/files/jetbrains-mono-latin-700')],
-  symbols: [font('noto-sans-symbols/files/noto-sans-symbols-symbols-400')],
-}
+const fonts = nodeFonts()
 const base: CalendarConfig = { ...defaultConfig(new Date(2027, 0, 1)), timezone: 0 }
 const DAY = 86_400_000
 const at = (iso: string, start = '2027-01-01T00:00Z') => (Date.parse(iso) - Date.parse(start)) / DAY
@@ -109,6 +99,26 @@ describe('wallpaper', () => {
     expect(query).not.toHaveProperty('year')
     const config = wallpaperConfig(sanitizeConfig(query, base), new Date(2030, 1, 1))
     expect(config).toMatchObject({ year: 2029, progress: true, color: '#123456', startMonth: 4 })
+  })
+
+  it('draws in white on black when dark', () => {
+    const scene = buildScene(base, fonts, new Date(2027, 5, 1), true)
+    expect(scene.at(-1)!.gray).toBe(1)
+    expect(scene.every((s) => s.type !== 'ray' || s.background)).toBe(true)
+    const svg = renderWallpaper(scene, 1000, 2000, true)
+    expect(svg).toContain('fill="#000"')
+    expect(svg).toContain('x="20" y="624" width="960"')
+  })
+
+  it('has valid settings for the generated images', () => {
+    for (const { settings } of wallpapers.images) {
+      const query = Object.fromEntries(new URLSearchParams(settings))
+      expect(wallpaperTheme(query)).not.toBeNull()
+      const config = sanitizeConfig(query, base)
+      for (const [key, value] of Object.entries(query)) {
+        if (key !== 'wallpaper') expect(String(config[key as keyof CalendarConfig])).toBe(value)
+      }
+    }
   })
 
   it('ignores unknown themes', () => {
