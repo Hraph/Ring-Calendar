@@ -3,14 +3,14 @@ import '@fontsource/jost/500.css'
 import './style.css'
 import {
   daysInMonth, defaultConfig, LANGUAGES, MAX_YEAR, MIN_YEAR, ringYear, sanitizeConfig, toQuery, wallpaperConfig,
-  wallpaperQuery, wallpaperTheme, type CalendarConfig, type WallpaperTheme,
+  wallpaperQuery, wallpaperTheme, type CalendarConfig,
 } from './config'
-import wallpapers from '../wallpapers.json'
 import { loadFonts } from './fonts'
 import type { Shape } from './geometry'
 import { monthNames, translations, type UiKey } from './i18n'
 import { iconAt, type IconKind } from './icons'
 import { PAPERS, renderPdf, type Paper } from './pdf'
+import { phoneImage } from './phone'
 import { renderPng } from './png'
 import { buildScene } from './scene'
 import { renderShapes } from './svg'
@@ -70,11 +70,11 @@ function linkItem(label: string, url: string): HTMLLIElement {
 
 function renderWallpaperLinks() {
   const page = location.origin + location.pathname
-  const label = (theme: WallpaperTheme | null) => ui(theme === 'dark' ? 'dark' : 'light')
-  $('#computer-links').replaceChildren(...(['light', 'dark'] as const).map((theme) =>
-    linkItem(label(theme), `${page}?${wallpaperQuery(config, theme)}`)))
-  $('#phone-links').replaceChildren(...wallpapers.images.map(({ name, settings }) =>
-    linkItem(label(wallpaperTheme(Object.fromEntries(new URLSearchParams(settings)))), new URL(`wallpaper/${name}.png`, page).href)))
+  const themes = ['light', 'dark'] as const
+  $('#computer-links').replaceChildren(...themes.map((theme) =>
+    linkItem(ui(theme), `${page}?${wallpaperQuery(config, theme)}`)))
+  $('#phone-links').replaceChildren(...themes.map((theme) =>
+    linkItem(ui(theme), new URL(`wallpaper/${phoneImage(config, theme)}`, page).href)))
 }
 
 /** Reflects the configuration in every control and label. */

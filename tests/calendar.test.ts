@@ -5,11 +5,11 @@ import { defaultConfig, LANGUAGES, ringYear, sanitizeConfig, toQuery, wallpaperC
 import { polar, SIZE } from '../src/geometry'
 import { monthNames, weekdayNames } from '../src/i18n'
 import { PAPERS, renderPdf, type Paper } from '../src/pdf'
+import { phoneImage, phoneImages } from '../src/phone'
 import { buildScene } from '../src/scene'
 import { renderSvg, renderWallpaper } from '../src/svg'
 import { unsupportedCharacters } from '../src/text'
 import { buildTimeline, dayIndex } from '../src/timeline'
-import wallpapers from '../wallpapers.json'
 
 const fonts = nodeFonts()
 const base: CalendarConfig = { ...defaultConfig(new Date(2027, 0, 1)), timezone: 0 }
@@ -127,13 +127,16 @@ describe('wallpaper', () => {
     expect(svg).toContain('x="20" y="624" width="960"')
   })
 
-  it('has valid settings for the generated images', () => {
-    for (const { settings } of wallpapers.images) {
-      const query = Object.fromEntries(new URLSearchParams(settings))
-      expect(wallpaperTheme(query)).not.toBeNull()
-      const config = sanitizeConfig(query, base)
-      for (const [key, value] of Object.entries(query)) {
-        if (key !== 'wallpaper') expect(String(config[key as keyof CalendarConfig])).toBe(value)
+  it('draws an image for every address the site can give', () => {
+    const files = phoneImages(new Date(2027, 5, 1)).map((image) => image.file)
+    expect(new Set(files).size).toBe(32)
+    for (const variant of ['minimal', 'classic'] as const) {
+      for (const language of LANGUAGES) {
+        for (const seasonColors of [true, false]) {
+          for (const theme of ['light', 'dark'] as const) {
+            expect(files).toContain(phoneImage({ variant, language, seasonColors }, theme))
+          }
+        }
       }
     }
   })
