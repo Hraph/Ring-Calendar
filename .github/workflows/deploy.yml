@@ -6,8 +6,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # Just after midnight in Paris, in summer then in winter time: redraws the wallpapers.
-    - cron: '7 22 * * *'
+    # Redraws the wallpapers once a night: 00:07 in Paris in winter, 01:07 in summer.
     - cron: '7 23 * * *'
 
 permissions:
