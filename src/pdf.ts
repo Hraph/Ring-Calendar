@@ -30,15 +30,18 @@ async function deflate(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-function shading({ inner, outer, gray, solidAt }: RayShape): string {
-  const ramp = (from: number, to: number) => `<</FunctionType 2/Domain[0 1]/C0[${from}]/C1[${to}]/N 1>>`
-  return `<</ShadingType 2/ColorSpace/DeviceGray/Coords[0 ${-inner} 0 ${-outer}]/Function` +
-    `<</FunctionType 3/Domain[0 1]/Bounds[${solidAt}]/Encode[0 1 0 1]/Functions[${ramp(1, gray)}${ramp(gray, gray)}]>>>>`
+function shading({ inner, outer, gray, solidAt, background }: RayShape): string {
+  // Black and white drawings stay in DeviceGray.
+  const start = background ? background.map(n).join(' ') : '1'
+  const end = background ? `${n(gray)} ${n(gray)} ${n(gray)}` : n(gray)
+  const ramp = (from: string, to: string) => `<</FunctionType 2/Domain[0 1]/C0[${from}]/C1[${to}]/N 1>>`
+  return `<</ShadingType 2/ColorSpace/${background ? 'DeviceRGB' : 'DeviceGray'}/Coords[0 ${-inner} 0 ${-outer}]/Function` +
+    `<</FunctionType 3/Domain[0 1]/Bounds[${solidAt}]/Encode[0 1 0 1]/Functions[${ramp(start, end)}${ramp(end, end)}]>>>>`
 }
 
 /**
- * Single-page vector PDF. Text is outlined and everything is pure DeviceGray,
- * so it prints sharp, with black ink only, at any size.
+ * Single-page vector PDF. Text is outlined, so it prints sharp at any size.
+ * Everything but the progress colour is pure DeviceGray, using black ink only.
  */
 export async function renderPdf(shapes: Shape[], paper: Paper, title: string): Promise<Uint8Array<ArrayBuffer>> {
   const [width, height] = PAPERS[paper].map((mm) => mm * MM)
@@ -50,7 +53,7 @@ export async function renderPdf(shapes: Shape[], paper: Paper, title: string): P
   const content = [`${scale.toFixed(8)} 0 0 ${(-scale).toFixed(8)} ${n((width - side) / 2)} ${n((height + side) / 2)} cm`]
   for (const shape of shapes) {
     if (shape.type === 'path') {
-      content.push(`${n(shape.gray)} g`)
+      content.push(shape.color ? `${shape.color.map(n).join(' ')} rg` : `${n(shape.gray)} g`)
       for (const c of shape.commands) {
         content.push(c.op === 'Z' ? 'h' : `${c.p.map(n).join(' ')} ${{ M: 'm', L: 'l', C: 'c' }[c.op]}`)
       }

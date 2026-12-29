@@ -75,6 +75,17 @@ function moonEvents(startMs: number, total: number, tzMs: number): MoonEvent[] {
   return events.sort((a, b) => a.at - b.at)
 }
 
+/**
+ * Index in the ring of the visitor's local day. Negative before the ring
+ * starts, `total` or more once it is over.
+ */
+export function dayIndex({ months }: Timeline, today: Date, yearless: boolean): number {
+  const month = today.getMonth()
+  if (yearless) return months[month].start + today.getDate() - 1
+  const start = Date.UTC(months[0].year, months[0].month, 1)
+  return Math.round((Date.UTC(today.getFullYear(), month, today.getDate()) - start) / DAY_MS)
+}
+
 export function buildTimeline(config: CalendarConfig): Timeline {
   const { yearless } = config
   // 2000 is a leap year: the yearless ring keeps February 29.

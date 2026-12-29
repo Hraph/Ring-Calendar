@@ -19,6 +19,10 @@ export interface CalendarConfig {
   place: string
   /** Fixed UTC offset, in hours. */
   timezone: number
+  /** Colours the days elapsed so far. */
+  progress: boolean
+  /** Progress colour, as #rrggbb. */
+  color: string
 }
 
 export const LANGUAGES: Language[] = ['en', 'es', 'de', 'fr']
@@ -63,6 +67,8 @@ export function defaultConfig(now = new Date(), browserLanguage = 'en'): Calenda
     hemisphere: 'north',
     place: '',
     timezone: localOffset(year),
+    progress: false,
+    color: '#f0a030',
   }
 }
 
@@ -82,7 +88,33 @@ export function sanitizeConfig(raw: Record<string, unknown>, base: CalendarConfi
     hemisphere: oneOf(raw.hemisphere, ['north', 'south'], base.hemisphere),
     place: typeof raw.place === 'string' ? [...raw.place].slice(0, PLACE_MAX_LENGTH).join('') : base.place,
     timezone: clampInt(raw.timezone, -12, 14, base.timezone),
+    progress: bool(raw.progress, base.progress),
+    color: typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color.toLowerCase() : base.color,
   }
+}
+
+/** Year whose ring contains `today`, given its first month. */
+export const ringYear = (today: Date, startMonth: number): number =>
+  today.getFullYear() - (today.getMonth() + 1 < startMonth ? 1 : 0)
+
+export type WallpaperTheme = 'light' | 'dark'
+
+export const wallpaperTheme = (query: Record<string, string>): WallpaperTheme | null =>
+  oneOf(query.wallpaper, ['light', 'dark', ''], '') || null
+
+/** Always shows the running year, so the link never expires. */
+export const wallpaperConfig = (config: CalendarConfig, today: Date): CalendarConfig => ({
+  ...config,
+  progress: true,
+  year: ringYear(today, config.startMonth),
+})
+
+export function wallpaperQuery(config: CalendarConfig, theme: WallpaperTheme): string {
+  const query = new URLSearchParams(toQuery(config))
+  query.delete('year')
+  query.delete('progress')
+  query.set('wallpaper', theme)
+  return query.toString()
 }
 
 export const toQuery = (config: CalendarConfig): string =>

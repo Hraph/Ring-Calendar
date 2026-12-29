@@ -2,7 +2,8 @@ import '@fontsource/jost/400.css'
 import '@fontsource/jost/500.css'
 import './style.css'
 import {
-  daysInMonth, defaultConfig, LANGUAGES, MAX_YEAR, MIN_YEAR, sanitizeConfig, toQuery, type CalendarConfig,
+  daysInMonth, defaultConfig, LANGUAGES, MAX_YEAR, MIN_YEAR, ringYear, sanitizeConfig, toQuery, wallpaperConfig,
+  wallpaperQuery, wallpaperTheme, type CalendarConfig, type WallpaperTheme,
 } from './config'
 import { loadFonts } from './fonts'
 import type { Shape } from './geometry'
@@ -31,6 +32,9 @@ function initialConfig(): CalendarConfig {
     return base
   }
 }
+
+const wallpaper = wallpaperTheme(Object.fromEntries(new URLSearchParams(location.search)))
+if (wallpaper) document.body.classList.add('wallpaper', wallpaper)
 
 let config = initialConfig()
 let fonts: Fonts | null = null
@@ -65,6 +69,17 @@ function syncForm() {
   if (place.value !== config.place) place.value = config.place
   place.placeholder = ui('placeHint')
 
+  field<HTMLInputElement>('progress').checked = config.progress
+  field<HTMLInputElement>('color').value = config.color
+  $('#color-field').hidden = !config.progress
+  const notStarted = config.progress && !config.yearless && config.year > ringYear(new Date(), config.startMonth)
+  $('#progress-hint').hidden = !notStarted
+  $('#progress-hint').textContent = notStarted ? ui('notStarted') : ''
+
+  document.querySelectorAll<HTMLAnchorElement>('[data-wallpaper]').forEach((link) => {
+    link.href = `?${wallpaperQuery(config, link.dataset.wallpaper as WallpaperTheme)}`
+  })
+
   field('year').disabled = config.yearless
   $('#start-month-field').hidden = config.yearless
   $('#timezone-field').hidden = config.yearless
@@ -82,6 +97,7 @@ function renderLegend() {
 }
 
 function render() {
+  if (wallpaper) config = wallpaperConfig(config, new Date())
   syncForm()
   renderLegend()
   if (!fonts) return
@@ -89,7 +105,7 @@ function render() {
   const warning = $('#place-warning')
   warning.hidden = missing.length === 0
   warning.textContent = missing.length ? `${ui('unsupported')} ${[...new Set(missing)].join(' ')}` : ''
-  scene = buildScene(config, fonts)
+  scene = buildScene(config, fonts, new Date(), wallpaper === 'dark')
   const preview = $('#preview')
   preview.innerHTML = renderShapes(scene)
   preview.setAttribute('aria-busy', 'false')
@@ -114,10 +130,23 @@ form.addEventListener('input', (event) => {
   }
   // Keep the first day of the calendar on top when the start changes.
   if (target.name === 'startMonth') Object.assign(raw, { topMonth: target.value, topDay: 1 })
+  // Show the running year, otherwise there may be nothing to colour.
+  if (target.name === 'progress' && target.checked) raw.year = ringYear(new Date(), config.startMonth)
   config = sanitizeConfig(raw, config)
   render()
   save()
 })
+
+// Follow the calendar when the page stays open past midnight.
+let renderedDay = new Date().toDateString()
+function refreshDay() {
+  const day = new Date().toDateString()
+  if (day === renderedDay) return
+  renderedDay = day
+  if (config.progress) render()
+}
+setInterval(refreshDay, 60_000)
+document.addEventListener('visibilitychange', refreshDay)
 
 function download(blob: Blob, extension: string) {
   const link = document.createElement('a')
