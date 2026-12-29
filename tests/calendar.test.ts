@@ -86,6 +86,23 @@ describe('progress', () => {
     expect(colors(new Date(2027, 5, 1), { progress: false })).toBe(0)
   })
 
+  it('blends season colours, following the hemisphere', () => {
+    const at = (index: number, options: Partial<CalendarConfig> = {}) => {
+      const scene = buildScene({ ...base, progress: true, seasonColors: true, ...options }, fonts, new Date(2028, 5, 1))
+      const paths = scene.filter((s) => s.type === 'path' && s.color)
+      expect(paths).toHaveLength(options.yearless ? 152 + 2 : 365)
+      return (paths[index] as { color: number[] }).color
+    }
+    const distance = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]))
+    const [r, , b] = at(34) // heart of winter
+    expect(b).toBeGreaterThan(r)
+    expect(at(34, { hemisphere: 'south' })[0]).toBeGreaterThan(at(34, { hemisphere: 'south' })[2])
+    // Smooth everywhere, including from December 31 to January 1.
+    for (let i = 0; i < 365; i += 7) expect(distance(at(i), at((i + 1) % 365))).toBeLessThan(0.02)
+    expect(distance(at(364), at(0))).toBeLessThan(0.02)
+    at(0, { yearless: true })
+  })
+
   it('only accepts hexadecimal colours', () => {
     expect(sanitizeConfig({ color: '#12ABef' }, base).color).toBe('#12abef')
     expect(sanitizeConfig({ color: '"/><script>' }, base).color).toBe(base.color)

@@ -23,6 +23,8 @@ export interface CalendarConfig {
   progress: boolean
   /** Progress colour, as #rrggbb. */
   color: string
+  /** Colours the elapsed days after the seasons instead. */
+  seasonColors: boolean
 }
 
 export const LANGUAGES: Language[] = ['en', 'es', 'de', 'fr']
@@ -69,6 +71,7 @@ export function defaultConfig(now = new Date(), browserLanguage = 'en'): Calenda
     timezone: localOffset(year),
     progress: false,
     color: '#f0a030',
+    seasonColors: false,
   }
 }
 
@@ -90,6 +93,7 @@ export function sanitizeConfig(raw: Record<string, unknown>, base: CalendarConfi
     timezone: clampInt(raw.timezone, -12, 14, base.timezone),
     progress: bool(raw.progress, base.progress),
     color: typeof raw.color === 'string' && /^#[0-9a-f]{6}$/i.test(raw.color) ? raw.color.toLowerCase() : base.color,
+    seasonColors: bool(raw.seasonColors, base.seasonColors),
   }
 }
 

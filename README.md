@@ -7,7 +7,7 @@ Tout se passe dans le navigateur : ni serveur, ni compte.
 - Français, anglais, espagnol, allemand
 - Mois de départ, jour en haut, sens de rotation, hémisphère, fuseau horaire, texte libre
 - Phases de la lune, solstices et équinoxes calculés à l'heure exacte
-- Coloration des jours écoulés, mise à jour chaque jour
+- Coloration des jours écoulés, unie ou en dégradé des saisons, mise à jour chaque jour
 - Fond d'écran dynamique, clair ou sombre : page plein écran pour ordinateur, image du jour pour téléphone
 - Export PDF vectoriel (A4 à A0, Letter, Tabloid) et PNG 8000 × 8000
 - Réglages conservés dans l'URL, donc partageables

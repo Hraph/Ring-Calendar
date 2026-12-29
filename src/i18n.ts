@@ -1,14 +1,13 @@
+import type { Season } from './color'
 import type { Language } from './config'
 import type { IconKind } from './icons'
-
-type Season = 'spring' | 'summer' | 'autumn' | 'winter'
 
 const UI_KEYS = [
   'tagline', 'intro', 'preview', 'symbols', 'variant', 'minimal', 'classic', 'year', 'yearless', 'language',
   'customize', 'layout', 'zodiacSigns', 'show', 'hide', 'startMonth', 'topDay', 'topMonth', 'direction',
   'clockwise', 'counterClockwise', 'details', 'hemisphere', 'north', 'south', 'place', 'placeHint', 'timezone',
   'paper', 'downloadPdf', 'downloadPng', 'preparing', 'exportHint', 'exportError', 'loadError', 'unsupported',
-  'aboutTitle', 'about', 'progress', 'color', 'notStarted',
+  'aboutTitle', 'about', 'progress', 'color', 'colors', 'plainColor', 'seasonColors', 'notStarted',
   'wallpaper', 'light', 'dark', 'computer', 'computerHint', 'phone', 'phoneHint', 'copy', 'copied',
 ] as const
 
@@ -44,6 +43,7 @@ export const translations: Record<Language, Translation> = {
       unsupported: 'Some characters cannot be drawn:', aboutTitle: 'How to read it',
       about: 'Each line marks the start of a day, heavier on Mondays and at the start of a month. New and full moons, solstices and equinoxes sit outside the ring, at their exact time in your time zone (without daylight saving).',
       progress: 'Colour elapsed days', color: 'Colour',
+      colors: 'Colours', plainColor: 'Plain', seasonColors: 'Season gradient',
       notStarted: 'This calendar has not started yet: no day to colour.',
       wallpaper: 'Live wallpaper', light: 'Light version', dark: 'Dark version', computer: 'Computer',
       computerHint: 'This full-screen page uses your settings and colours one more day every day. Paste its address into Plash (Mac) or Lively Wallpaper (Windows).',
@@ -70,6 +70,7 @@ export const translations: Record<Language, Translation> = {
       unsupported: 'Algunos caracteres no se pueden dibujar:', aboutTitle: 'Cómo leerlo',
       about: 'Cada línea marca el inicio de un día, más gruesa los lunes y a principios de mes. Las lunas nuevas y llenas, los solsticios y los equinoccios aparecen fuera del anillo, a su hora exacta en tu zona horaria (sin horario de verano).',
       progress: 'Colorear los días pasados', color: 'Color',
+      colors: 'Colores', plainColor: 'Liso', seasonColors: 'Degradado de estaciones',
       notStarted: 'Este calendario aún no ha empezado: no hay días que colorear.',
       wallpaper: 'Fondo de pantalla dinámico', light: 'Versión clara', dark: 'Versión oscura', computer: 'Ordenador',
       computerHint: 'Esta página a pantalla completa usa tus ajustes y colorea un día más cada día. Pega su dirección en Plash (Mac) o Lively Wallpaper (Windows).',
@@ -96,6 +97,7 @@ export const translations: Record<Language, Translation> = {
       unsupported: 'Einige Zeichen können nicht dargestellt werden:', aboutTitle: 'So liest du ihn',
       about: 'Jede Linie markiert den Beginn eines Tages, kräftiger an Montagen und am Monatsanfang. Neu- und Vollmonde, Sonnenwenden und Tagundnachtgleichen stehen außerhalb des Rings, zur genauen Uhrzeit in deiner Zeitzone (ohne Sommerzeit).',
       progress: 'Vergangene Tage einfärben', color: 'Farbe',
+      colors: 'Farben', plainColor: 'Einfarbig', seasonColors: 'Verlauf der Jahreszeiten',
       notStarted: 'Dieser Kalender hat noch nicht begonnen: keine Tage zum Einfärben.',
       wallpaper: 'Dynamisches Hintergrundbild', light: 'Helle Version', dark: 'Dunkle Version', computer: 'Computer',
       computerHint: 'Diese Vollbildseite nutzt deine Einstellungen und färbt jeden Tag einen weiteren Tag ein. Füge ihre Adresse in Plash (Mac) oder Lively Wallpaper (Windows) ein.',
@@ -122,6 +124,7 @@ export const translations: Record<Language, Translation> = {
       unsupported: 'Certains caractères ne peuvent pas être dessinés :', aboutTitle: 'Comment le lire',
       about: 'Chaque trait marque le début d’un jour, plus appuyé le lundi et en début de mois. Nouvelles et pleines lunes, solstices et équinoxes figurent hors de l’anneau, à leur heure exacte dans votre fuseau (sans heure d’été).',
       progress: 'Colorer les jours écoulés', color: 'Couleur',
+      colors: 'Couleurs', plainColor: 'Unie', seasonColors: 'Dégradé des saisons',
       notStarted: 'Ce calendrier n’a pas encore commencé : aucun jour à colorer.',
       wallpaper: 'Fond d’écran dynamique', light: 'Version claire', dark: 'Version sombre', computer: 'Ordinateur',
       computerHint: 'Cette page plein écran reprend vos réglages et colorie un jour de plus chaque jour. Collez son adresse dans Plash (Mac) ou Lively Wallpaper (Windows).',
