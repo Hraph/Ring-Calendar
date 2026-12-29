@@ -48,7 +48,7 @@ export const translations: Record<Language, Translation> = {
       wallpaper: 'Live wallpaper', light: 'Light version', dark: 'Dark version', computer: 'Computer',
       computerHint: 'This full-screen page uses your settings and colours one more day every day. Paste its address into Plash (Mac) or Lively Wallpaper (Windows).',
       phone: 'Phone', copy: 'Copy address', copied: 'Copied',
-      phoneHint: 'An image redrawn every night at the same address, with the settings of the site, not yours. An automation can apply it every morning: Shortcuts on iPhone, an automation app on Android.',
+      phoneHint: 'An image redrawn every night at the same address, in the style, language and colours chosen above (plain is always orange). An automation can apply it every morning: Shortcuts on iPhone, an automation app on Android.',
     },
   },
   es: {
@@ -75,7 +75,7 @@ export const translations: Record<Language, Translation> = {
       wallpaper: 'Fondo de pantalla dinámico', light: 'Versión clara', dark: 'Versión oscura', computer: 'Ordenador',
       computerHint: 'Esta página a pantalla completa usa tus ajustes y colorea un día más cada día. Pega su dirección en Plash (Mac) o Lively Wallpaper (Windows).',
       phone: 'Teléfono', copy: 'Copiar dirección', copied: 'Copiada',
-      phoneHint: 'Una imagen redibujada cada noche en la misma dirección, con los ajustes del sitio, no los tuyos. Una automatización puede aplicarla cada mañana: Atajos en iPhone, una app de automatización en Android.',
+      phoneHint: 'Una imagen redibujada cada noche en la misma dirección, con el estilo, el idioma y los colores elegidos arriba (el color liso siempre es naranja). Una automatización puede aplicarla cada mañana: Atajos en iPhone, una app de automatización en Android.',
     },
   },
   de: {
@@ -102,7 +102,7 @@ export const translations: Record<Language, Translation> = {
       wallpaper: 'Dynamisches Hintergrundbild', light: 'Helle Version', dark: 'Dunkle Version', computer: 'Computer',
       computerHint: 'Diese Vollbildseite nutzt deine Einstellungen und färbt jeden Tag einen weiteren Tag ein. Füge ihre Adresse in Plash (Mac) oder Lively Wallpaper (Windows) ein.',
       phone: 'Handy', copy: 'Adresse kopieren', copied: 'Kopiert',
-      phoneHint: 'Ein Bild, das jede Nacht unter derselben Adresse neu gezeichnet wird, mit den Einstellungen der Website, nicht deinen. Eine Automation kann es jeden Morgen anwenden: Kurzbefehle auf dem iPhone, eine Automations-App auf Android.',
+      phoneHint: 'Ein Bild, das jede Nacht unter derselben Adresse neu gezeichnet wird, mit dem oben gewählten Stil, der Sprache und den Farben (einfarbig ist immer Orange). Eine Automation kann es jeden Morgen anwenden: Kurzbefehle auf dem iPhone, eine Automations-App auf Android.',
     },
   },
   fr: {
@@ -129,7 +129,7 @@ export const translations: Record<Language, Translation> = {
       wallpaper: 'Fond d’écran dynamique', light: 'Version claire', dark: 'Version sombre', computer: 'Ordinateur',
       computerHint: 'Cette page plein écran reprend vos réglages et colorie un jour de plus chaque jour. Collez son adresse dans Plash (Mac) ou Lively Wallpaper (Windows).',
       phone: 'Téléphone', copy: 'Copier l’adresse', copied: 'Copiée',
-      phoneHint: 'Une image redessinée chaque nuit à la même adresse, avec les réglages du site, pas les vôtres. Une automatisation peut l’appliquer chaque matin : Raccourcis sur iPhone, une app d’automatisation sur Android.',
+      phoneHint: 'Une image redessinée chaque nuit à la même adresse, avec le style, la langue et les couleurs choisis plus haut (la couleur unie est toujours orange). Une automatisation peut l’appliquer chaque matin : Raccourcis sur iPhone, une app d’automatisation sur Android.',
     },
   },
 }
