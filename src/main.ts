@@ -91,7 +91,7 @@ function syncForm() {
   setOptions(field('year'), Array.from({ length: MAX_YEAR - MIN_YEAR + 1 }, (_, i) => [MIN_YEAR + i, MIN_YEAR + i]), config.year)
   setOptions(field('language'), LANGUAGES.map((l) => [l, translations[l].name]), config.language)
   setOptions(field('timezone'), Array.from({ length: 27 }, (_, i) => [i - 12, formatOffset(i - 12)]), config.timezone)
-  for (const name of ['variant', 'zodiac', 'clockwise', 'hemisphere'] as const) field(name).value = String(config[name])
+  for (const name of ['variant', 'zodiac', 'clockwise', 'hemisphere', 'seasonColors'] as const) field(name).value = String(config[name])
   field<HTMLInputElement>('yearless').checked = config.yearless
   const place = field<HTMLInputElement>('place')
   if (place.value !== config.place) place.value = config.place
@@ -99,7 +99,8 @@ function syncForm() {
 
   field<HTMLInputElement>('progress').checked = config.progress
   field<HTMLInputElement>('color').value = config.color
-  $('#color-field').hidden = !config.progress
+  $('#color-mode-field').hidden = !config.progress
+  $('#color-field').hidden = !config.progress || config.seasonColors
   const notStarted = config.progress && !config.yearless && config.year > ringYear(new Date(), config.startMonth)
   $('#progress-hint').hidden = !notStarted
   $('#progress-hint').textContent = notStarted ? ui('notStarted') : ''

@@ -1,3 +1,4 @@
+import { parseHex, seasonBlend, tint, type Season } from './color'
 import type { CalendarConfig } from './config'
 import { annulus, CENTER, placeAt, polar, polygon, rect, sector, transform, type Command, type Rgb, type Shape } from './geometry'
 import { monthNames, translations, weekdayNames } from './i18n'
@@ -23,20 +24,13 @@ const TAU = 2 * Math.PI
 const SOLID = 0
 
 /** Season starting when the sun enters Aries, Cancer, Libra and Capricorn (north). */
-const SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'] as const
+const SEASON_KEYS: Season[] = ['spring', 'summer', 'autumn', 'winter']
 
 function dottedLine(angle: number, from: number, to: number): Command[] {
   const out: Command[] = []
   for (let r = from; r < to; r += 14) out.push(...transform(rect(-2, -r - 4, 4, 4), placeAt(CENTER, CENTER, angle)))
   return out
 }
-
-/** Mixes a #rrggbb colour with the paper, white or black. */
-const tint = (hex: string, strength: number, dark: boolean): Rgb =>
-  [1, 3, 5].map((i) => {
-    const value = (parseInt(hex.slice(i, i + 2), 16) / 255) * strength
-    return dark ? value : value + 1 - strength
-  }) as Rgb
 
 /** Drawn in white, a filled disc is bright: swapping keeps full moons bright and new moons dark. */
 const DARK_ICONS: Record<IconKind, IconKind> = {
@@ -65,23 +59,51 @@ export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(
   const black: Command[] = []
   const soft: Command[] = []
 
+  const south = config.hemisphere === 'south'
+  const seasonOf = (sign: number) => SEASON_KEYS[(sign / 3 + (south ? 2 : 0)) % 4]
+  const ordered = [...sun].sort((a, b) => a.at - b.at)
+  const quarters = ordered.filter((e) => e.sign % 3 === 0)
+
+  const plain = parseHex(config.color)
+  // Heart of each season, brought back into the ring when it falls after its end.
+  const hearts = quarters.map(({ sign, at }, i) => {
+    const end = i + 1 < quarters.length ? quarters[i + 1].at : quarters[0].at + total
+    return { season: seasonOf(sign), at: ((at + end) / 2) % total }
+  }).sort((a, b) => a.at - b.at)
+  /** Colour of a day: the chosen one, or a blend between the hearts of the seasons around it. */
+  const colorOf = (index: number): Rgb => {
+    if (!config.seasonColors) return plain
+    const position = index + 0.5
+    const next = Math.max(0, hearts.findIndex((heart) => heart.at > position))
+    const to = hearts[next]
+    const from = hearts[(next + 3) % 4]
+    const distance = (a: number, b: number) => (b - a + total) % total
+    return seasonBlend(from.season, to.season, distance(from.at, position) / distance(from.at, to.at))
+  }
+
   // Elapsed days, below everything else
   const today = config.progress ? dayIndex(timeline, now, config.yearless) : -1
   const elapsed = Math.min(total, Math.max(0, today))
-  const pastColor = tint(config.color, 0.35, dark)
-  const todayColor = tint(config.color, 0.65, dark)
-  if (elapsed > 0) {
-    shapes.push({ type: 'path', gray: 0, color: pastColor, commands: sector(angleOf(0), angleOf(elapsed), R.inner, R.outer) })
+  const pastColors = Array.from({ length: elapsed }, (_, i) => tint(colorOf(i), 0.35, dark))
+  const todayColor = tint(colorOf(today), 0.65, dark)
+  if (elapsed > 0 && !config.seasonColors) {
+    shapes.push({ type: 'path', gray: 0, color: pastColors[0], commands: sector(angleOf(0), angleOf(elapsed), R.inner, R.outer) })
+  } else {
+    pastColors.forEach((color, i) => {
+      // Each day runs under the next one, so that no gap shows between them.
+      const end = Math.min(elapsed, i + 1.5)
+      shapes.push({ type: 'path', gray: 0, color, commands: sector(angleOf(i), angleOf(end), R.inner, R.outer) })
+    })
   }
   if (today >= 0 && today < total) {
     shapes.push({ type: 'path', gray: 0, color: todayColor, commands: sector(angleOf(today), angleOf(today + 1), R.inner, R.outer) })
     const pointer = polygon([[0, -R.outer - 10], [34, -R.outer - 66], [-34, -R.outer - 66]])
     shapes.push({
-      type: 'path', gray: 0, color: tint(config.color, 1, dark),
+      type: 'path', gray: 0, color: colorOf(today),
       commands: transform(pointer, placeAt(CENTER, CENTER, angleOf(today + 0.5))),
     })
   }
-  const backgroundOf = (index: number) => (index < elapsed ? pastColor : index === today ? todayColor : undefined)
+  const backgroundOf = (index: number) => (index < elapsed ? pastColors[index] : index === today ? todayColor : undefined)
 
   // Rings
   shapes.push({ type: 'path', gray: 0.87, evenOdd: true, commands: annulus(CENTER, CENTER, R.outer, 8) })
@@ -155,9 +177,6 @@ export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(
     }
   }
 
-  const south = config.hemisphere === 'south'
-  const seasonOf = (sign: number) => SEASON_KEYS[(sign / 3 + (south ? 2 : 0)) % 4]
-  const ordered = [...sun].sort((a, b) => a.at - b.at)
   const spans = ordered.map((entry, i) => ({
     ...entry,
     end: i + 1 < ordered.length ? ordered[i + 1].at : ordered[0].at + total,
@@ -176,7 +195,6 @@ export function buildScene(config: CalendarConfig, fonts: Fonts, now = new Date(
     }
   }
 
-  const quarters = ordered.filter((e) => e.sign % 3 === 0)
   if (classic) {
     const edge = zodiac ? R.zodiacInner : R.inner
     quarters.forEach(({ sign, at }, i) => {

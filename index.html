@@ -34,7 +34,13 @@
           <label class="check"><input type="checkbox" name="yearless" /><span data-i18n="yearless"></span></label>
           <label><span data-i18n="language"></span><select name="language"></select></label>
           <label class="check"><input type="checkbox" name="progress" /><span data-i18n="progress"></span></label>
-          <label id="color-field"><span data-i18n="color"></span><input name="color" type="color" /></label>
+          <label id="color-mode-field"><span data-i18n="colors"></span>
+            <select name="seasonColors">
+              <option value="false" data-i18n="plainColor"></option>
+              <option value="true" data-i18n="seasonColors"></option>
+            </select>
+          </label>
+          <label id="color-field" class="wide"><span data-i18n="color"></span><input name="color" type="color" /></label>
           <p id="progress-hint" class="hint wide" role="status" hidden></p>
         </div>
 
